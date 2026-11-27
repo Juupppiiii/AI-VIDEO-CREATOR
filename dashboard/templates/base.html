@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Content Crew{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <span class="logo-icon">🎬</span>
+            <span class="logo-text">AI Crew</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/" class="{% if active == 'home' %}active{% endif %}">📊 Dashboard</a></li>
+            <li><a href="/jobs" class="{% if active == 'jobs' %}active{% endif %}">📁 Jobs</a></li>
+            <li><a href="/bots" class="{% if active == 'bots' %}active{% endif %}">🤖 Bots</a></li>
+            <li><a href="/analytics" class="{% if active == 'analytics' %}active{% endif %}">📈 Analytics</a></li>
+            <li><a href="/reports" class="{% if active == 'reports' %}active{% endif %}">📋 Reports</a></li>
+        </ul>
+        <div class="command-box">
+            <form id="cmdForm" onsubmit="runCommand(event)">
+                <input type="text" id="cmdInput" placeholder="Chief command..." autocomplete="off">
+                <button type="submit">▶</button>
+            </form>
+            <pre id="cmdOutput"></pre>
+        </div>
+    </nav>
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="/static/app.js"></script>
+</body>
+</html>

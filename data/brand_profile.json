@@ -1,0 +1,32 @@
+{
+    "name": "My Channel",
+    "tone": "casual, slightly humorous, relatable",
+    "target_audience": "18-30",
+    "niche": "",
+    "banned_words": ["amazing", "unbelievable", "you won't believe", "insane", "mind-blowing"],
+    "caption_style": "short, punchy, emoji-light",
+    "hashtag_rules": {
+        "max_count": 5,
+        "strategy": "mix of broad + niche",
+        "always_include": [],
+        "never_include": []
+    },
+    "hook_patterns": ["question", "bold claim", "controversy", "story opener"],
+    "posting_frequency": "1-2 per day",
+    "platforms": ["youtube_shorts", "facebook_reels"],
+    "visual_style": {
+        "subtitle_font": "Montserrat-Bold",
+        "subtitle_color": "#FFFFFF",
+        "subtitle_outline": "#000000",
+        "subtitle_position": "center",
+        "intro_duration_sec": 1.5,
+        "outro_duration_sec": 2.0
+    },
+    "content_rules": {
+        "min_video_duration_sec": 15,
+        "max_video_duration_sec": 60,
+        "target_duration_sec": 30,
+        "audio_normalize_target_db": -16,
+        "background_music_volume": 0.15
+    }
+}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set active = "bots" %}
+{% block title %}Bots — AI Content Crew{% endblock %}
+
+{% block content %}
+<h1>🤖 Bot Status</h1>
+
+<div class="health-banner health-{{ health.overall_status }}">
+    System Health: <strong>{{ health.overall_status | upper }}</strong>
+</div>
+
+<div class="bot-detail-grid">
+    {% for bot in bots %}
+    <div class="bot-detail-card bot-{{ bot.health }}">
+        <div class="bot-detail-header">
+            <span class="bot-state-dot bot-state-{{ bot.state }}"></span>
+            <h3>{{ bot.display_name }}</h3>
+        </div>
+        <dl>
+            <dt>State</dt><dd>{{ bot.state }}</dd>
+            <dt>Health</dt><dd class="health-{{ bot.health }}">{{ bot.health }}</dd>
+            <dt>Current Job</dt><dd>{% if bot.current_job %}<a href="/jobs/{{ bot.current_job }}">#{{ bot.current_job }}</a>{% else %}—{% endif %}</dd>
+            <dt>Total Processed</dt><dd>{{ bot.total_processed }}</dd>
+            <dt>Total Errors</dt><dd>{{ bot.total_errors }}</dd>
+            <dt>Avg Time</dt><dd>{{ bot.avg_time_sec }}s</dd>
+            <dt>Last Active</dt><dd>{{ (bot.last_active or '—')[:19] }}</dd>
+        </dl>
+        {% if bot.notes %}
+        <div class="bot-notes-detail">
+            {% for note in bot.notes %}
+            <span class="note-tag">{{ note }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if health.stuck_jobs %}
+<div class="section">
+    <h2>⚠️ Stuck Jobs</h2>
+    <table class="data-table">
+        <thead><tr><th>Job</th><th>Status</th><th>Stuck At</th><th>Last Update</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for sj in health.stuck_jobs %}
+            <tr>
+                <td><a href="/jobs/{{ sj.job_id }}">#{{ sj.job_id }}</a></td>
+                <td>{{ sj.status }}</td>
+                <td>{{ sj.current_bot }}</td>
+                <td>{{ sj.last_update[:19] }}</td>
+                <td><button class="btn btn-sm" onclick="retryJob({{ sj.job_id }})">Retry</button></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

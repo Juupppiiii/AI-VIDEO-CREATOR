@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environment
+.env
+venv/
+.venv/
+
+# Data (keep structure, ignore runtime files)
+data/crew.db
+data/crew.db-wal
+data/crew.db-shm
+data/analytics/
+data/youtube_token.json
+
+# Runtime directories content
+queue/*
+output/*
+approved/*
+logs/*
+templates/*
+
+# Keep the directories
+!queue/.gitkeep
+!output/.gitkeep
+!approved/.gitkeep
+!logs/.gitkeep
+!templates/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Kiro
+.kiro/

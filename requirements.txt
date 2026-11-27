@@ -1,0 +1,45 @@
+# AI Content Crew — Dependencies
+# 100% free stack for local AI video production pipeline
+
+# Video processing
+ffmpeg-python>=0.2.0
+
+# Speech-to-text (GPU accelerated)
+faster-whisper>=1.0.0
+
+# Web framework + dashboard
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+jinja2>=3.1.2
+python-multipart>=0.0.6
+
+# AI models (local via Ollama)
+ollama>=0.3.0
+
+# YouTube Data API v3
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.1.0
+google-auth-httplib2>=0.2.0
+
+# Facebook Graph API
+requests>=2.31.0
+
+# Text-to-speech (free, edge-based)
+edge-tts>=6.1.0
+
+# Database
+aiosqlite>=0.19.0
+
+# Configuration
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# File watching (queue/ directory monitor)
+watchdog>=3.0.0
+
+# Image processing (thumbnail, frame extraction)
+Pillow>=10.0.0
+
+# Scheduling
+apscheduler>=3.10.0

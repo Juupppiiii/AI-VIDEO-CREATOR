@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% set active = "jobs" %}
+{% block title %}Job #{{ job.id }} — AI Content Crew{% endblock %}
+
+{% block content %}
+<h1>📁 Job #{{ job.id }}</h1>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <h3>Details</h3>
+        <dl>
+            <dt>Source</dt><dd>{{ job.source_file }}</dd>
+            <dt>Output</dt><dd>{{ job.output_file or 'Not yet' }}</dd>
+            <dt>Status</dt><dd><span class="status-badge status-{{ job.status }}">{{ job.status }}</span></dd>
+            <dt>Current Bot</dt><dd>{{ job.current_bot or '—' }}</dd>
+            <dt>Retries</dt><dd>{{ job.retry_count }}/{{ job.max_retries }}</dd>
+            <dt>Created</dt><dd>{{ job.created_at }}</dd>
+            <dt>Updated</dt><dd>{{ job.updated_at }}</dd>
+            <dt>Completed</dt><dd>{{ job.completed_at or '—' }}</dd>
+        </dl>
+        {% if job.status == 'awaiting_approval' %}
+        <div class="actions">
+            <button class="btn btn-success" onclick="approveJob({{ job.id }})">Approve & Publish</button>
+            <button class="btn btn-danger" onclick="rejectJob({{ job.id }})">Reject</button>
+        </div>
+        {% elif job.status in ['failed', 'dead_letter'] %}
+        <div class="actions">
+            <button class="btn" onclick="retryJob({{ job.id }})">Retry</button>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if job.rejection_notes %}
+    <div class="detail-card">
+        <h3>Rejection Notes</h3>
+        <pre>{{ job.rejection_notes }}</pre>
+    </div>
+    {% endif %}
+</div>
+
+{% if scores %}
+<div class="section">
+    <h2>🎯 Quality Scores</h2>
+    {% for score in scores %}
+    <div class="score-card {% if score.passed %}score-passed{% else %}score-failed{% endif %}">
+        <h4>Round {{ score.review_round }} — {{ 'PASSED ✓' if score.passed else 'REJECTED ✗' }}</h4>
+        <div class="score-grid">
+            <div class="score-item">
+                <span class="score-label">Hook</span>
+                <span class="score-value">{{ score.hook_score }}/10</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Pacing</span>
+                <span class="score-value">{{ score.pacing_score }}/10</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Audio</span>
+                <span class="score-value">{{ score.audio_score }}/10</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Subtitle</span>
+                <span class="score-value">{{ score.subtitle_score }}/10</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Visual</span>
+                <span class="score-value">{{ score.visual_score }}/10</span>
+            </div>
+            <div class="score-item score-overall">
+                <span class="score-label">Overall</span>
+                <span class="score-value">{{ score.overall_score }}/10</span>
+            </div>
+        </div>
+        {% if score.notes %}
+        <p class="score-notes">{{ score.notes }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if metadata %}
+<div class="section">
+    <h2>✍️ Content Variations</h2>
+    {% for meta in metadata %}
+    <div class="meta-card {% if meta.is_selected %}meta-selected{% endif %}">
+        <span class="platform-tag">{{ meta.platform }}</span>
+        {% if meta.is_selected %}<span class="selected-tag">Selected</span>{% endif %}
+        <h4>{{ meta.title or '(no title)' }}</h4>
+        <p><strong>Caption:</strong> {{ meta.caption }}</p>
+        <p><strong>Description:</strong> {{ meta.description[:200] }}...</p>
+        <p><strong>Hashtags:</strong> {{ meta.hashtags }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if publishes %}
+<div class="section">
+    <h2>🚀 Publish Records</h2>
+    <table class="data-table">
+        <thead><tr><th>Platform</th><th>Status</th><th>URL</th><th>Published</th></tr></thead>
+        <tbody>
+            {% for pub in publishes %}
+            <tr>
+                <td>{{ pub.platform }}</td>
+                <td><span class="status-badge status-{{ pub.status }}">{{ pub.status }}</span></td>
+                <td>{% if pub.publish_url %}<a href="{{ pub.publish_url }}" target="_blank">{{ pub.publish_url }}</a>{% else %}—{% endif %}</td>
+                <td>{{ pub.published_at or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if timing %}
+<div class="section">
+    <h2>⏱️ Pipeline Timing</h2>
+    <table class="data-table">
+        <thead><tr><th>Bot</th><th>Started</th><th>Finished</th><th>Duration</th></tr></thead>
+        <tbody>
+            {% for t in timing %}
+            <tr>
+                <td>{{ t.bot_name }}</td>
+                <td>{{ t.started_at[:19] }}</td>
+                <td>{{ (t.finished_at or '—')[:19] }}</td>
+                <td>{{ '%.1f'|format(t.duration_sec) if t.duration_sec else '—' }}s</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if logs %}
+<div class="section">
+    <h2>📝 Job Log</h2>
+    <table class="data-table">
+        <thead><tr><th>Time</th><th>Bot</th><th>From</th><th>To</th><th>Message</th></tr></thead>
+        <tbody>
+            {% for l in logs %}
+            <tr>
+                <td>{{ l.created_at[:19] }}</td>
+                <td>{{ l.bot_name }}</td>
+                <td>{{ l.from_status or '—' }}</td>
+                <td><span class="status-badge status-{{ l.to_status }}">{{ l.to_status }}</span></td>
+                <td>{{ l.message or '' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set active = "jobs" %}
+{% block title %}Jobs — AI Content Crew{% endblock %}
+
+{% block content %}
+<h1>📁 Jobs</h1>
+
+<div class="filter-bar">
+    <a href="/jobs" class="btn {% if not current_status %}btn-active{% endif %}">All</a>
+    {% for status in statuses %}
+    <a href="/jobs?status={{ status }}" class="btn {% if current_status == status %}btn-active{% endif %}">{{ status }}</a>
+    {% endfor %}
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Source File</th>
+            <th>Output</th>
+            <th>Status</th>
+            <th>Current Bot</th>
+            <th>Retries</th>
+            <th>Created</th>
+            <th>Updated</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td><a href="/jobs/{{ job.id }}">#{{ job.id }}</a></td>
+            <td class="truncate" title="{{ job.source_file }}">{{ job.source_file.split('\\')[-1] if '\\' in job.source_file else job.source_file.split('/')[-1] }}</td>
+            <td class="truncate">{{ (job.output_file or '—').split('\\')[-1] if job.output_file and '\\' in job.output_file else (job.output_file or '—').split('/')[-1] }}</td>
+            <td><span class="status-badge status-{{ job.status }}">{{ job.status }}</span></td>
+            <td>{{ job.current_bot or '—' }}</td>
+            <td>{{ job.retry_count }}/{{ job.max_retries }}</td>
+            <td>{{ job.created_at[:16] }}</td>
+            <td>{{ job.updated_at[:16] }}</td>
+            <td>
+                {% if job.status == 'awaiting_approval' %}
+                <button class="btn btn-sm btn-success" onclick="approveJob({{ job.id }})">✓</button>
+                <button class="btn btn-sm btn-danger" onclick="rejectJob({{ job.id }})">✗</button>
+                {% elif job.status in ['failed', 'dead_letter'] %}
+                <button class="btn btn-sm" onclick="retryJob({{ job.id }})">↻</button>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if not jobs %}
+<div class="empty-state">
+    <p>No jobs found. Drop a video in the <code>queue/</code> folder to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

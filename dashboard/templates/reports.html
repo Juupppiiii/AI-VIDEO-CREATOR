@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set active = "reports" %}
+{% block title %}Reports — AI Content Crew{% endblock %}
+
+{% block content %}
+<h1>📋 Reports</h1>
+
+<div class="report-actions">
+    <button class="btn" onclick="generateReport('daily')">Generate Daily</button>
+    <button class="btn" onclick="generateReport('weekly')">Generate Weekly</button>
+    <button class="btn" onclick="generateReport('monthly')">Generate Monthly</button>
+</div>
+
+{% if reports %}
+<div class="reports-list">
+    {% for report in reports %}
+    <div class="report-card">
+        <div class="report-header">
+            <span class="report-type">{{ report.report_type }}</span>
+            <span class="report-date">{{ report.created_at[:16] }}</span>
+        </div>
+        <p class="report-summary">{{ report.summary }}</p>
+        {% if report.period_start %}
+        <span class="report-period">{{ report.period_start }} — {{ report.period_end }}</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No reports generated yet. Click a button above or wait for scheduled reports.</p>
+</div>
+{% endif %}
+
+<script>
+function generateReport(type) {
+    fetch('/command', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'command=report+' + type
+    })
+    .then(r => r.json())
+    .then(d => { alert(d.output); location.reload(); })
+    .catch(e => alert('Error: ' + e));
+}
+</script>
+{% endblock %}

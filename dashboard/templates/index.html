@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% set active = "home" %}
+{% block title %}Dashboard — AI Content Crew{% endblock %}
+
+{% block content %}
+<h1>📊 Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ summary.jobs_total }}</div>
+        <div class="stat-label">Total Jobs</div>
+    </div>
+    <div class="stat-card stat-active">
+        <div class="stat-number">{{ summary.jobs_active }}</div>
+        <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card stat-success">
+        <div class="stat-number">{{ summary.jobs_completed }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card stat-error">
+        <div class="stat-number">{{ summary.jobs_failed }}</div>
+        <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ summary.avg_quality_score }}/10</div>
+        <div class="stat-label">Avg Quality</div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>🤖 Bot Status</h2>
+    <div class="bot-grid">
+        {% for bot in health.bots %}
+        <div class="bot-card bot-{{ bot.health }}">
+            <div class="bot-header">
+                <span class="bot-state-dot bot-state-{{ bot.state }}"></span>
+                <strong>{{ bot.display_name }}</strong>
+            </div>
+            <div class="bot-stats">
+                <span>State: {{ bot.state }}</span>
+                <span>Processed: {{ bot.total_processed }}</span>
+                <span>Errors: {{ bot.total_errors }}</span>
+                <span>Avg: {{ bot.avg_time_sec }}s</span>
+            </div>
+            {% if bot.notes %}
+            <div class="bot-notes">{{ bot.notes | join(', ') }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="section">
+    <h2>📁 Recent Jobs</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Bot</th>
+                <th>Retries</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td><a href="/jobs/{{ job.id }}">#{{ job.id }}</a></td>
+                <td class="truncate">{{ job.source_file.split('\\')[-1] if '\\' in job.source_file else job.source_file.split('/')[-1] }}</td>
+                <td><span class="status-badge status-{{ job.status }}">{{ job.status }}</span></td>
+                <td>{{ job.current_bot or '—' }}</td>
+                <td>{{ job.retry_count }}</td>
+                <td>{{ job.created_at[:16] }}</td>
+                <td>
+                    {% if job.status == 'awaiting_approval' %}
+                    <button class="btn btn-sm btn-success" onclick="approveJob({{ job.id }})">Approve</button>
+                    <button class="btn btn-sm btn-danger" onclick="rejectJob({{ job.id }})">Reject</button>
+                    {% elif job.status in ['failed', 'dead_letter'] %}
+                    <button class="btn btn-sm" onclick="retryJob({{ job.id }})">Retry</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="section">
+    <h2>🏥 System Health: <span class="health-{{ health.overall_status }}">{{ health.overall_status | upper }}</span></h2>
+    {% if health.stuck_jobs %}
+    <div class="alert alert-warning">
+        ⚠️ {{ health.stuck_jobs | length }} stuck job(s) detected
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
